@@ -18,7 +18,9 @@ and converts it to YOLO-segmentation format (sections 2-4 of the notebook).
 
 ## Classes used (index order)
 0 divider-line, 1 dotted-line, 2 double-line, 3 road-sign-line, 4 solid-line.
-The sixth class, `random-line` (926 instances), is excluded and treated as background.
+The JPJ class `random-line` is excluded and treated as background.
+
+`lane_yolo/data.yaml` also lists class 5 `lane` and class 6 `line`. Those labels appear in the training split only. The demonstrated `models/best.onnx` outputs the five classes above and does not predict `lane` or `line`. Validation and testing stay on the five JPJ classes.
 
 ## Splits
 | Split | Images | Source |

@@ -1,7 +1,7 @@
 # Testing
 
-- **Model evaluation** (precision, recall, F1, mAP50, mAP50-95, confusion matrix) is in section 6 of
-  `../training/Jadiktus_lane_colab_v2.ipynb`.
+- **Demonstrated model:** `models/best.onnx`, 5 classes, 640×640. Test and validation scores are in `results/final/metrics.json`.
+- **Training notebook evaluation** is in section 6 of `../training/Jadiktus_lane_colab_v2.ipynb`.
 - **Own-footage test** uses the demo's folder mode (name files `straight_01.jpg`, `left_01.jpg`, `right_01.jpg`, ...):
 
   ```

@@ -5,9 +5,11 @@ Jadiktus Robot Control Station  (SEE -> DECIDE -> ACT)
 Host-side program. Runs on the PC:
   phone IP camera  ->  YOLO segmentation  ->  lane/line decision (PID)  ->  UDP  ->  ESP32 motors
 
-Run the GUI:        python robot_host.py
-Export a fast model: python robot_host.py --export best.pt --imgsz 320 --format openvino
-Benchmark a model:   python robot_host.py --bench best.pt --imgsz 320
+The Final demonstration used models/best.onnx (YOLOv8n-seg, 5 classes, imgsz 640).
+
+Run the GUI:         python robot_host.py
+Export a fast model: python robot_host.py --export models/best.pt --imgsz 320 --format openvino
+Benchmark a model:   python robot_host.py --bench models/best.onnx --imgsz 640
 """
 import argparse
 import json
@@ -21,20 +23,25 @@ from collections import deque
 import cv2
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+_FILE_DIR = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(_FILE_DIR)) if os.path.basename(_FILE_DIR) == "robot" else _FILE_DIR
 SETTINGS_FILE = os.path.join(HERE, "robot_settings.json")
 CAPTURE_DIR = os.path.join(HERE, "captures")
+DEFAULT_MODEL_CANDIDATES = (
+    os.path.join("models", "best.onnx"),
+    os.path.join("models", "best.pt"),
+)
 
 DEFAULTS = {
     # connections
-    "camera": "10.0.24.229:8080",
+    "camera": "",
     "esp_ip": "",
     "esp_port": 4210,
     "hb_hz": 20,
     # model / vision
-    "model": "best.pt",
+    "model": os.path.join("models", "best.onnx"),
     "conf": 0.35,
-    "imgsz": "320",
+    "imgsz": "640",
     "run_model": True,
     "rotate": "none",
     "roi_top": 0.40,
@@ -70,13 +77,36 @@ def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
+def resolve_path(path):
+    """Turn a relative model/settings path into an absolute path under the repo root."""
+    t = str(path or "").strip().strip('"')
+    if not t:
+        return t
+    if os.path.isabs(t):
+        return t
+    return os.path.normpath(os.path.join(HERE, t))
+
+
+def default_model_path():
+    for rel in DEFAULT_MODEL_CANDIDATES:
+        p = os.path.join(HERE, rel)
+        if os.path.exists(p):
+            return rel.replace("\\", "/")
+    return DEFAULT_MODEL_CANDIDATES[0].replace("\\", "/")
+
+
 def load_settings():
     s = dict(DEFAULTS)
+    s["model"] = default_model_path()
     try:
         with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
             s.update({k: v for k, v in json.load(f).items() if k in DEFAULTS})
     except Exception:
         pass
+    model = str(s.get("model") or "")
+    resolved = resolve_path(model)
+    if not model or not os.path.exists(resolved):
+        s["model"] = default_model_path()
     return s
 
 
@@ -282,7 +312,7 @@ class Vision:
 
     def load(self, path):
         from ultralytics import YOLO
-        path = path.strip().strip('"')
+        path = resolve_path(path.strip().strip('"'))
         is_pt = path.lower().endswith(".pt")
         device = "cpu"
         if is_pt:
@@ -296,7 +326,7 @@ class Vision:
         self.is_pt, self.device = is_pt, device
         self.names = dict(model.names)
         self.model = model
-        self.infer(np.random.randint(0, 255, (192, 640, 3), dtype=np.uint8), 0.35, 320)  # warm-up
+        self.infer(np.random.randint(0, 255, (192, 640, 3), dtype=np.uint8), 0.35, 640)  # warm-up
 
     def infer(self, img, conf, imgsz):
         kw = dict(conf=conf, verbose=False, max_det=25)
@@ -368,7 +398,71 @@ def analyze(dets, shape, enabled, band, mode, lane_half_width):
             cx = float(np.median(right)) - hw
         else:
             cx = float(xs.mean())
-    return {"err": clamp((cx - half) / half, -1.0, 1.0), "cx": cx, "y0": y0, "npx": int(xs.size)}
+    pattern, curv = road_pattern(mask)
+    return {
+        "err": clamp((cx - half) / half, -1.0, 1.0),
+        "cx": cx,
+        "y0": y0,
+        "npx": int(xs.size),
+        "pattern": pattern,
+        "curv": curv,
+    }
+
+
+def road_pattern(mask, curve_thresh=0.03, min_px=20):
+    """Classify STRAIGHT / LEFT CURVE / RIGHT CURVE from three horizontal bands.
+
+    Uses the same second-difference of band centers as the midterm demo. A straight
+    road keeps a nearly constant center even when the robot is off-center, so a
+    lateral offset is not mistaken for a curve. Returns ("unknown", None) when the
+    three band centers cannot be measured.
+    """
+    h, w = mask.shape[:2]
+    if h < 12 or w < 12:
+        return "unknown", None
+    ys = np.nonzero(mask)[0]
+    if ys.size < min_px:
+        return "unknown", None
+    # Use the vertical span that actually contains markings. On dashcam frames the
+    # far road sits in the middle of the image, so splitting the full frame height
+    # leaves the top band empty and the pattern becomes unknown.
+    y_top, y_bot = int(ys.min()), int(ys.max()) + 1
+    if y_bot - y_top < 12:
+        return "unknown", None
+    edges = np.linspace(y_bot, y_top, 4).astype(int)
+    bands = [(edges[1], edges[0]), (edges[2], edges[1]), (edges[3], edges[2])]
+    mid, tol, win = w / 2.0, 0.05 * w, 0.18 * w
+
+    def cluster(xs, ref):
+        if xs.size < min_px:
+            return None
+        p = xs[np.abs(xs - ref).argmin()]
+        grp = xs[np.abs(xs - p) <= tol]
+        return float(np.median(grp)) if grp.size >= min_px else None
+
+    xs = np.nonzero(mask[bands[0][0]:bands[0][1]])[1]
+    left, right = xs[xs < mid], xs[xs >= mid]
+    if left.size < min_px or right.size < min_px:
+        return "unknown", None
+    lx, rx = cluster(left, left.max()), cluster(right, right.min())
+    if lx is None or rx is None or rx - lx < 0.10 * w:
+        return "unknown", None
+    centers = [(lx + rx) / 2.0]
+    pl, pr = lx, rx
+    for a, b in bands[1:]:
+        xs = np.nonzero(mask[a:b])[1]
+        nl = cluster(xs[np.abs(xs - pl) <= win], pl)
+        nr = cluster(xs[np.abs(xs - pr) <= win], pr)
+        if nl is None or nr is None or nr - nl < 0.02 * w:
+            return "unknown", None
+        centers.append((nl + nr) / 2.0)
+        pl, pr = nl, nr
+    curv = ((centers[2] - centers[1]) - (centers[1] - centers[0])) / mid
+    if curv > curve_thresh:
+        return "RIGHT CURVE", float(curv)
+    if curv < -curve_thresh:
+        return "LEFT CURVE", float(curv)
+    return "STRAIGHT", float(curv)
 
 
 class PID:
@@ -448,7 +542,8 @@ class App:
         self.model_status = "no model loaded"
         self.classes_dirty = False
         self.cls_vars = {}
-        self.stat = {"vfps": 0.0, "ms": 0.0, "lat": 0.0, "err": None, "npx": 0}
+        self.stat = {"vfps": 0.0, "ms": 0.0, "lat": 0.0, "err": None, "npx": 0,
+                     "pattern": "unknown", "classes": ""}
         self.err_f, self.last_seen, self.last_dir = None, 0.0, 0
         self.snap_req = False
         self.last_save = 0.0
@@ -868,8 +963,18 @@ class App:
                 vis = self.draw(frame, y1, y2, dets, res, P)
                 loop_t.append(time.time())
                 vfps = (len(loop_t) - 1) / (loop_t[-1] - loop_t[0]) if len(loop_t) > 1 and loop_t[-1] > loop_t[0] else 0.0
+                counts = {}
+                names = getattr(self.vision, "names", {}) or {}
+                for c, _s, _p in dets:
+                    if c in P["classes"]:
+                        label = names.get(c, str(c))
+                        counts[label] = counts.get(label, 0) + 1
+                class_txt = ", ".join(f"{n} x{k}" for n, k in counts.items()) or "none"
                 self.stat = {"vfps": vfps, "ms": ms, "lat": (time.time() - ft) * 1000,
-                             "err": None if res is None else res["err"], "npx": 0 if res is None else res["npx"]}
+                             "err": None if res is None else res["err"],
+                             "npx": 0 if res is None else res["npx"],
+                             "pattern": "unknown" if res is None else res.get("pattern", "unknown"),
+                             "classes": class_txt}
                 self.out = (last_id, vis)
             except Exception as e:  # keep the loop alive, stop the robot on any vision error
                 self.model_status = f"vision error: {e}"
@@ -880,12 +985,22 @@ class App:
     def draw(self, frame, y1, y2, dets, res, P):
         vis = frame.copy()
         roi = vis[y1:y2]
+        names = getattr(self.vision, "names", {}) or {}
         if dets:
             layer = roi.copy()
             for c, _s, poly in dets:
                 if c in P["classes"]:
                     cv2.fillPoly(layer, [poly], PALETTE[c % len(PALETTE)])
             roi[:] = cv2.addWeighted(layer, 0.55, roi, 0.45, 0)
+            for c, s, poly in dets:
+                if c not in P["classes"] or len(poly) < 3:
+                    continue
+                col = PALETTE[c % len(PALETTE)]
+                cv2.polylines(roi, [poly], True, col, 2)
+                x, y = poly[poly[:, 1].argmin()]
+                label = f"{names.get(c, c)} {s:.2f}"
+                cv2.putText(roi, label, (int(x) + 4, max(16, int(y) - 4)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.45, col, 1, cv2.LINE_AA)
         h, w = roi.shape[:2]
         cv2.rectangle(vis, (0, y1), (w - 1, y2 - 1), (0, 255, 255), 1)
         yb = y1 + int(h * (1.0 - clamp(P["band"], 0.05, 1.0)))
@@ -895,6 +1010,12 @@ class App:
             cx = int(res["cx"])
             cv2.line(vis, (cx, yb), (cx, y2), (0, 255, 0), 2)
             cv2.circle(vis, (cx, (yb + y2) // 2), 6, (0, 255, 0), -1)
+            err = res["err"]
+            hint = "STRAIGHT" if abs(err) < 0.08 else ("STEER RIGHT" if err > 0 else "STEER LEFT")
+            cv2.putText(vis, f"err {err:+.2f}  {hint}", (10, y2 - 28),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+            cv2.putText(vis, f"pattern {res.get('pattern', 'unknown')}", (10, y2 - 6),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 255, 255), 2)
         elif self.vision.model is not None and P["run_model"]:
             lost = "LANE LOST" if str(P.get("follow", "")).startswith("lane") else "LINE LOST"
             cv2.putText(vis, lost, (10, y1 + 28), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
@@ -929,7 +1050,9 @@ class App:
         err = "--" if st["err"] is None else f"{st['err']:+.2f}"
         self.stats_var.set(
             f"{cs} | vision {st['vfps']:.1f} FPS (model {st['ms']:.0f} ms) | latency {st['lat']:.0f} ms\n"
-            f"mode {self.mode.get().upper()}{' [E-STOP]' if self.link.estop else ''} | error {err} | cmd L={l:+d} R={r:+d}")
+            f"mode {self.mode.get().upper()}{' [E-STOP]' if self.link.estop else ''} | error {err} | "
+            f"pattern {st.get('pattern', 'unknown')} | cmd L={l:+d} R={r:+d}\n"
+            f"detected: {st.get('classes', 'none')}")
 
         o = self.out
         if o is not None and o[0] != self._shown:
@@ -967,7 +1090,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Jadiktus Robot Control Station")
     ap.add_argument("--export", metavar="MODEL.pt", help="export a trained .pt to a faster format")
     ap.add_argument("--format", default="openvino", choices=["openvino", "onnx"])
-    ap.add_argument("--imgsz", default="320", help="e.g. 320 or 192,320 (height,width)")
+    ap.add_argument("--imgsz", default="640", help="e.g. 640 or 320; demo ONNX is 640x640")
     ap.add_argument("--bench", metavar="MODEL", help="measure model-only speed")
     a = ap.parse_args()
     if a.export:
