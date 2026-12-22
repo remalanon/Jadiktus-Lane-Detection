@@ -49,6 +49,11 @@ Phone IP camera / webcam
 
 Vision is offloaded to the laptop. The ESP32 and the Android phone camera support 2.4 GHz only, so the robot cannot use 5 GHz. Even with the COMFAST CF-E314N access point, the 2.4 GHz link can lag or drop depending on the environment.
 
+## Wiring diagram
+![Team Jadiktus 4WD robot wiring diagram](demonstration/wiring_diagram_team.png)
+
+The actual robot uses this team diagram. The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit. ENA goes to G27, IN1/IN2 to G26/G25, IN3/IN4 to G14/G13, L298N 5V to ESP32 V5, and the 2× 18650 pack feeds L298N 12V through the power switch. Pin details: [`src/robot/README.md`](src/robot/README.md).
+
 ## Software
 Python, Ultralytics YOLOv8, PyTorch, ONNX Runtime, OpenCV, NumPy, Pillow, Tkinter, Arduino IDE / ESP32 Core 3.x. See `requirements.txt`.
 
@@ -79,6 +84,15 @@ python robot_host.py
 
 # Offline CV demo on a folder of images
 python src/vision/demo_yolo.py --source lane_yolo/images/test --model models/best.onnx --out_dir results/unseen --no_display
+
+# Re-evaluate the demonstrated model
+python src/testing/evaluate_model.py --model models/best.onnx
+
+# Decision-logic tests
+python src/testing/test_decision.py
+
+# 50-image unseen run
+python src/testing/run_unseen.py --model models/best.onnx --limit 50
 ```
 
 ESP32 setup is in [`src/robot/README.md`](src/robot/README.md). Copy `esp32_robot/wifi_secrets.h.example` to `wifi_secrets.h` before flashing.
@@ -97,10 +111,12 @@ Held-out test split, 112 images, Ultralytics 8.4.252 validation of `models/best.
 
 Mask mAP50-95 on the test split: 0.414. Validation mask mAP50: 0.755. Curves: [`results/final/`](results/final/).
 
+On 50 unseen held-out images, the demo ONNX model produced detections on 50/50 frames. The Control Station lost the lane on 1 of those frames. Full table: [`results/unseen/unseen_results.csv`](results/unseen/unseen_results.csv).
+
 ## Required materials
 | Material | Location |
 |---|---|
-| Final report | [`report/Jadiktus_Final_Project_Report.docx`](report/Jadiktus_Final_Project_Report.docx) |
+| Final report | [`report/Jadiktus_Final_Project_Report_v2.pdf`](report/Jadiktus_Final_Project_Report_v2.pdf), [`report/Jadiktus_Final_Project_Report_v2.docx`](report/Jadiktus_Final_Project_Report_v2.docx) |
 | Source code | `src/`, `robot_host.py`, `esp32_robot/` |
 | Dataset | [`dataset/README.md`](dataset/README.md), `lane_yolo/` |
 | Trained model | [`models/`](models/) |
@@ -117,7 +133,7 @@ Jadiktus-Lane-Detection/
 ├── src/
 │   ├── vision/demo_yolo.py
 │   ├── training/Jadiktus_lane_colab_v2.ipynb
-│   ├── testing/
+│   ├── testing/evaluate_model.py, run_unseen.py, test_decision.py
 │   └── robot/
 ├── dataset/README.md
 ├── lane_yolo/

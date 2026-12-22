@@ -1,0 +1,51 @@
+file,detections,classes,err,pattern,decision
+2023-06-15_14-06-50-front_mp4_1020_jpg.rf.9f6036a9bd175533631488de57800dec.jpg,22,dotted-line:16; road-sign-line:4; solid-line:2,-0.090,unknown,STEER LEFT
+2023-06-15_14-06-50-front_mp4_1980_jpg.rf.93ad38e16b225638bf05cc1bce309a8d.jpg,20,dotted-line:18; solid-line:2,+0.120,RIGHT CURVE,STEER RIGHT
+2023-06-15_14-07-51-front_mp4_1020_jpg.rf.4ffd1619c0c6838fa9ff518836baf625.jpg,10,solid-line:2; dotted-line:8,+0.247,unknown,STEER RIGHT
+2023-06-15_14-07-51-front_mp4_1560_jpg.rf.95395fda3afc7c5ef6d96c64dc06fcfd.jpg,15,dotted-line:13; solid-line:2,-0.030,unknown,STRAIGHT
+2023-06-15_14-09-52-front_mp4_1680_jpg.rf.9373736b5c2522076d7c37daa70e9c7a.jpg,13,dotted-line:11; solid-line:2,-0.031,STRAIGHT,STRAIGHT
+2023-06-15_14-09-52-front_mp4_1800_jpg.rf.24e75da3359ddfa27f23d76d9759675d.jpg,14,dotted-line:11; solid-line:3,-0.003,STRAIGHT,STRAIGHT
+2023-06-15_14-12-53-front_mp4_1320_jpg.rf.53c775e1d617b8a136a02a18dbf18082.jpg,9,dotted-line:6; solid-line:1; divider-line:2,+0.045,LEFT CURVE,STRAIGHT
+2023-06-15_14-12-53-front_mp4_1380_jpg.rf.80fb37d54eeaf93f9f9c27cf4c92aaec.jpg,10,solid-line:1; dotted-line:7; divider-line:2,+0.144,unknown,STEER RIGHT
+2023-06-15_14-12-53-front_mp4_420_jpg.rf.4f14b6f9569215b30f1557ccd3ccabbb.jpg,16,dotted-line:12; solid-line:2; road-sign-line:2,+0.013,STRAIGHT,STRAIGHT
+2023-06-15_14-13-53-front_mp4_1860_jpg.rf.476764316faa3316549cde7efa343583.jpg,10,dotted-line:8; solid-line:2,-0.009,LEFT CURVE,STRAIGHT
+2023-06-15_14-14-54-front_mp4_1740_jpg.rf.fbb7854a89091df910e6969dd7104122.jpg,9,solid-line:2; dotted-line:7,-0.166,unknown,STEER LEFT
+2023-06-15_14-16-54-front_mp4_1140_jpg.rf.63a88585f8be4ff9a7f8040fac4345d2.jpg,11,dotted-line:8; solid-line:3,-0.013,STRAIGHT,STRAIGHT
+2023-06-15_14-16-54-front_mp4_60_jpg.rf.81064edc8cd64647ffafdb981b93e7f6.jpg,11,dotted-line:8; solid-line:2; divider-line:1,-0.002,unknown,STRAIGHT
+2023-06-15_14-16-54-front_mp4_720_jpg.rf.4f16dfc9aaa390ca20db04d7890ddb00.jpg,10,dotted-line:8; solid-line:2,-0.025,RIGHT CURVE,STRAIGHT
+2023-06-15_14-17-55-front_mp4_900_jpg.rf.abda4fdcc75d906f02d990239cdb3138.jpg,11,dotted-line:9; solid-line:2,-0.031,STRAIGHT,STRAIGHT
+2023-06-15_14-18-55-front_mp4_960_jpg.rf.84fc6305a67ff3c3c7e1afe781e222e3.jpg,3,solid-line:1; dotted-line:2,+0.000,LEFT CURVE,STRAIGHT
+2023-06-15_14-19-55-front_mp4_1740_jpg.rf.37fbf6668beabe17cf7bba8d67efc05d.jpg,5,solid-line:1; dotted-line:4,+0.061,unknown,STRAIGHT
+2023-06-15_14-21-56-front_mp4_1200_jpg.rf.236c85602b1abe91eeb5d6ee922d0dfa.jpg,7,solid-line:1; dotted-line:6,+0.034,LEFT CURVE,STRAIGHT
+2023-06-15_14-22-56-front_mp4_1260_jpg.rf.a81df77dc0b471cf78892c3c15ddcd3f.jpg,7,solid-line:1; dotted-line:6,+0.063,unknown,STRAIGHT
+2023-06-15_14-23-57-front_mp4_0_jpg.rf.c48f6fcc3a96873b10d67c507524db64.jpg,8,solid-line:2; dotted-line:6,-0.091,unknown,STEER LEFT
+2023-06-15_14-25-57-front_mp4_1740_jpg.rf.ce995d1125e8d34ed77e3b7ed56b79ec.jpg,8,solid-line:1; dotted-line:7,+0.000,LEFT CURVE,STRAIGHT
+2023-06-15_14-25-57-front_mp4_720_jpg.rf.1278b53c0b314425ef6d6d7ab1348259.jpg,10,solid-line:2; dotted-line:8,+0.078,unknown,STRAIGHT
+2023-06-15_14-27-58-front_mp4_1200_jpg.rf.ee63252662fdf9b0210ed99523c11e08.jpg,6,solid-line:1; dotted-line:5,+0.094,unknown,STEER RIGHT
+2023-06-15_14-28-58-front_mp4_1320_jpg.rf.86d2adc9b7562e6154a9e30a5cf81b93.jpg,7,solid-line:1; dotted-line:5; divider-line:1,-0.016,LEFT CURVE,STRAIGHT
+2023-06-15_14-28-58-front_mp4_600_jpg.rf.ff96598e7bb8beadf4e8febb5581e12a.jpg,7,solid-line:1; dotted-line:5; road-sign-line:1,-0.037,LEFT CURVE,STRAIGHT
+2023-06-15_14-29-59-front_mp4_120_jpg.rf.a4e4bbb2ab32f39913c39a5203a814ff.jpg,5,solid-line:2; dotted-line:3,+0.130,unknown,STEER RIGHT
+2023-06-15_14-29-59-front_mp4_240_jpg.rf.500be1e101f0171c0d50e507dcf74da0.jpg,8,solid-line:3; dotted-line:5,+0.006,RIGHT CURVE,STRAIGHT
+2023-06-15_14-30-59-front_mp4_600_jpg.rf.ba9cb11a22ba5d3def51aeaef7f80639.jpg,15,dotted-line:11; solid-line:2; divider-line:2,-0.121,unknown,STEER LEFT
+2023-06-15_14-30-59-front_mp4_900_jpg.rf.2b851821c63c140d547c34af1de3d82c.jpg,13,dotted-line:11; solid-line:2,-0.105,unknown,STEER LEFT
+2023-06-15_14-30-59-front_mp4_960_jpg.rf.35298a621c32127a3817d8d052a037dd.jpg,8,dotted-line:7; solid-line:1,-0.045,unknown,STRAIGHT
+2023-06-15_14-33-00-front_mp4_300_jpg.rf.bca9c2ae36d1a813abdf315fceef550e.jpg,9,dotted-line:7; solid-line:2,+0.004,STRAIGHT,STRAIGHT
+2023-06-15_14-36-00-front_mp4_180_jpg.rf.ed1be93793f9cdf7812ca80639d5819b.jpg,10,dotted-line:8; solid-line:2,+0.092,unknown,STEER RIGHT
+2023-06-15_14-37-01-front_mp4_720_jpg.rf.d1062409b36db395de1844bbd63afe7c.jpg,9,solid-line:3; dotted-line:6,+0.356,unknown,STEER RIGHT
+2023-06-15_14-37-01-front_mp4_900_jpg.rf.3aa6f6a26c88d25275a7e14628679967.jpg,7,dotted-line:5; solid-line:2,-0.105,LEFT CURVE,STEER LEFT
+2023-06-15_14-38-01-front_mp4_1500_jpg.rf.c2d98a83baa10d6f1cd0c5ca2d3862d5.jpg,6,divider-line:1; solid-line:1; dotted-line:4,+0.081,unknown,STEER RIGHT
+2023-06-15_14-40-02-front_mp4_180_jpg.rf.3e414cad9d34a7ab5bb99f79d683e058.jpg,23,solid-line:2; dotted-line:19; road-sign-line:2,-0.108,RIGHT CURVE,STEER LEFT
+2023-06-15_14-41-02-front_mp4_1500_jpg.rf.213c57d1db7b6247f1fdf93c3243bc6d.jpg,1,solid-line:1,,unknown,LOST
+2023-06-15_14-41-02-front_mp4_2100_jpg.rf.043cedab2e2fd30fe9fe6cc08a6287d0.jpg,1,solid-line:1,+0.334,unknown,STEER RIGHT
+2023-06-15_14-41-02-front_mp4_420_jpg.rf.c277faee802f45092206e451261d81a0.jpg,6,solid-line:2; dotted-line:4,-0.095,RIGHT CURVE,STEER LEFT
+2023-06-19_16-42-02-front_mp4_1320_jpg.rf.1468aefdc85b72b7757e738b55db8189.jpg,10,solid-line:2; dotted-line:8,+0.061,unknown,STRAIGHT
+2023-06-19_16-43-02-front_mp4_540_jpg.rf.3299bc838d06d76ea2a08a4313714bcd.jpg,8,solid-line:1; dotted-line:7,-0.098,LEFT CURVE,STEER LEFT
+2023-06-19_16-44-02-front_mp4_600_jpg.rf.0b3f6705dee8cdfdbf0ca02aced5734d.jpg,6,solid-line:1; dotted-line:5,-0.014,STRAIGHT,STRAIGHT
+20230619162557_247463_TS_1260_jpg.rf.3ef848bd8623af9019195e02c23db38b.jpg,5,solid-line:3; dotted-line:2,+0.173,LEFT CURVE,STEER RIGHT
+20230619163057_247468_TS_720_jpg.rf.e531425e74bf6827753f350663d869d2.jpg,7,solid-line:1; divider-line:1; dotted-line:5,+0.327,RIGHT CURVE,STEER RIGHT
+20230619163157_247469_TS_3060_jpg.rf.d58623d1a78c98b8bd9f5c243edfd91f.jpg,17,dotted-line:16; solid-line:1,-0.146,unknown,STEER LEFT
+20230619163257_247470_TS_2400_jpg.rf.87ebf8f92b1541a003805fdd59107316.jpg,2,solid-line:2,+0.008,RIGHT CURVE,STRAIGHT
+20230619163357_247471_TS_240_jpg.rf.97e4c376375f155777cf440c268f0dc9.jpg,6,dotted-line:3; divider-line:1; solid-line:2,-0.114,RIGHT CURVE,STEER LEFT
+20230619163357_247471_TS_2580_jpg.rf.02d5e75dbb84914edec6e1e478fff7f1.jpg,11,solid-line:2; dotted-line:9,+0.114,unknown,STEER RIGHT
+20230619163357_247471_TS_3360_jpg.rf.f056b35b0fc3ce511dad077e617a8812.jpg,7,divider-line:1; dotted-line:4; solid-line:2,+0.152,RIGHT CURVE,STEER RIGHT
+20230619163457_247472_TS_660_jpg.rf.9e70ea39cad38624b45a0fc93ace42d8.jpg,7,dotted-line:4; divider-line:1; solid-line:1; road-sign-line:1,+0.082,unknown,STEER RIGHT

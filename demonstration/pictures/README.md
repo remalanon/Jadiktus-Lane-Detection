@@ -1,6 +1,6 @@
 # Robot photographs
 
-Put the Final demonstration pictures in this folder.
+Final demonstration pictures of the completed 4WD robot.
 
 Required:
 - `robot_front.jpg`
@@ -8,8 +8,12 @@ Required:
 - `camera_mount.jpg`
 - `electronics.jpg`
 
-Optional:
-- `access_point.jpg` for the COMFAST CF-E314N
-- `control_station.jpg` for the laptop GUI
+Extra views:
+- `robot_side_2.jpg`
+- `robot_rear.jpg`
+- `electronics_2.jpg`
+- `robot_side_3.jpg`
+- `robot_side_4.jpg`
+- `robot_side_5.jpg`
 
-After adding the files, list them in `../README.md`. Do not put large videos here. Upload videos to Drive or YouTube and paste the links in `../README.md`.
+The phone is mounted on the robot in these photos. Do not put large videos here. Upload videos to Drive or YouTube and paste the links in `../README.md`.

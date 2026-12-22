@@ -21,14 +21,20 @@ The same host program is also available at the repository root as `robot_host.py
 The phone, ESP32, and laptop must share the same 2.4 GHz network. The ESP32 and the phone camera do not support 5 GHz.
 
 ## Wiring
-| Signal | ESP32 pin |
-|---|---|
-| Left direction IN1 / IN2 | GPIO 26 / 27 |
-| Left PWM ENA | GPIO 25 |
-| Right direction IN3 / IN4 | GPIO 14 / 13 |
-| Right PWM ENB | GPIO 33 |
+![Team Jadiktus 4WD robot wiring diagram](../../demonstration/wiring_diagram_team.png)
 
-Remove the ENA/ENB jumper caps. GPIO 12 is avoided because it is a boot strapping pin.
+The actual robot wiring is the team diagram above.
+
+| Signal | ESP32 DevKit pin | L298N |
+|---|---|---|
+| Left PWM | G27 | ENA |
+| Left direction | G26 / G25 | IN1 / IN2 |
+| Right direction | G14 / G13 | IN3 / IN4 |
+| Right PWM | G23 | ENB |
+| Logic power | V5 | 5V |
+| Ground | GND | GND |
+
+The blue ENB wire from the L298N goes to G23. The 2× 18650 pack feeds L298N 12V through the power switch. Left motors share OUT1/OUT2. Right motors share OUT3/OUT4.
 
 ## Setup
 1. Copy `esp32_robot/wifi_secrets.h.example` to `esp32_robot/wifi_secrets.h` and enter the 2.4 GHz network.
