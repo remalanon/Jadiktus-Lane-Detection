@@ -1,0 +1,45 @@
+{
+  "model": "models/best.onnx",
+  "task": "segment",
+  "imgsz": 640,
+  "classes": [
+    "divider-line",
+    "dotted-line",
+    "double-line",
+    "road-sign-line",
+    "solid-line"
+  ],
+  "test": {
+    "images": 112,
+    "instances": 878,
+    "mask": {
+      "P": 0.707,
+      "R": 0.644,
+      "mAP50": 0.666,
+      "mAP50-95": 0.414
+    },
+    "box": {
+      "P": 0.746,
+      "R": 0.739,
+      "mAP50": 0.738,
+      "mAP50-95": 0.554
+    }
+  },
+  "val": {
+    "images": 153,
+    "instances": 1280,
+    "mask": {
+      "P": 0.804,
+      "R": 0.697,
+      "mAP50": 0.755,
+      "mAP50-95": 0.449
+    },
+    "box": {
+      "P": 0.849,
+      "R": 0.741,
+      "mAP50": 0.819,
+      "mAP50-95": 0.623
+    }
+  },
+  "note": "Scores are Ultralytics 8.4.252 validation of the demonstrated best.onnx on the JPJ validation and test splits."
+}

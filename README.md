@@ -1,9 +1,10 @@
-# Team Jadiktus: Lane and Road-Mark Detection (YOLOv8n-seg)
+# Team Jadiktus: Lane and Road-Mark Detection
 
-Computer Vision course project, **Camarines Sur Polytechnic Colleges, College of Computer Studies**
-Instructor: GULANE, Elena Clarexe
+Computer Vision course project, **Camarines Sur Polytechnic Colleges, College of Computer Studies**  
+Instructor: GULANE, Elena Clarexe  
+GitHub: https://github.com/remalanon/Jadiktus-Lane-Detection
 
-## Group members (BS Computer Science - A)
+## Group members (BS Computer Science – A)
 - MALANON, Remar
 - ATIENZA, Lawrence
 - ORTINERO, Frederick
@@ -11,137 +12,127 @@ Instructor: GULANE, Elena Clarexe
 - PARRO, Carl Gerald
 - MORANDARTE, John Careal
 
-## Assigned Group Project Specialization
-**Specialization 7: Lane and Road-Mark Detection**. A vision-based 4WD robot that detects lane/road markings, finds the approximate lane center, compares it with the robot's position and adjusts steering.
+## Assigned specialization
+**Specialization 7: Lane and Road-Mark Detection.** The Final robot must SEE the lane or painted line, DECIDE the steering correction and road pattern, and ACT through autonomous motor control.
 
-**Status: Midterm (SEE -> RECOGNIZE).** The robot control part (DECIDE -> ACT) is added in the Final.
+**Status: Final (SEE → DECIDE → ACT).** The live demonstration used `models/best.onnx`.
 
 ## Project description
-A YOLOv8n-seg instance-segmentation model, fine-tuned on a public road-lane dataset, detects five kinds of road markings. A rule-based lane-analysis step turns the masks into a lane-center point, a steering hint and an (experimental) straight / left-curve / right-curve estimate. The demo runs on images, folders of images, video files and webcams, on a CPU.
+The demonstrated model is a 5-class YOLOv8n-seg network. It segments divider-line, dotted-line, double-line, road-sign-line, and solid-line. The Control Station turns those masks into a steering error, a straight / left-curve / right-curve estimate, and differential wheel commands. An ESP32 drives the 4WD chassis from UDP packets.
 
-## System overview / workflow
-```
-Image / video frame / webcam
-   -> Preprocessing 1: rotate frame upright (our phone/camera videos are portrait)
-   -> Preprocessing 2: crop road band (15-42 % of frame height; removes sky and dashboard)
-   -> YOLOv8n-seg (letterbox 640, conf >= 0.35)
-   -> lane masks + class + confidence
-   -> lane analysis (near / mid / far bands): lane center, offset, steering hint, road-pattern estimate
-   -> visual output (overlay, labels, center point, FPS)
-```
-Offline workflow: Kaggle/Roboflow dataset -> COCO-to-YOLO conversion (5 classes) -> train/val split -> fine-tune on a Colab T4 -> evaluate on val and test -> `best.pt` used by the demo.
+The training folder also contains `lane` and `line` labels from low-angle motorcycle frames. The demonstrated ONNX file does not output those two classes.
 
-## Hardware used
-| Component | Specification | Purpose |
+## System overview
+```
+Phone IP camera / webcam
+  -> latest-frame grabber
+  -> rotate + ROI crop
+  -> YOLOv8n-seg (models/best.onnx, 640, conf 0.35)
+  -> masks + class + confidence
+  -> lane or line target, steering error, road pattern
+  -> PID differential mix
+  -> UDP D,left,right at 20 Hz
+  -> ESP32 + L298N + 4WD motors
+```
+
+## Hardware
+| Component | Specification | Role |
 |---|---|---|
-| Camera | SJCAM C100+, 4k downscaled to 480p], motorcycle-mounted, portrait video | demonstration and unseen-scenario footage |
-| Training GPU | NVIDIA Tesla T4 (Google Colab) | training and evaluation |
-| Demo computer | Ryzen 5 5600G desktop PC, 16 GB RAM, CPU only | live demo, about 11-16 FPS |
+| Chassis | 4WD differential platform | ACT |
+| Motors | 4× TT DC gear motors | ACT |
+| Driver | L298N / HW-095 | ACT |
+| Controller | ESP32, UDP 4210 | ACT and 400 ms failsafe |
+| Camera | Android phone IP Webcam, 2.4 GHz only | SEE |
+| Access point | COMFAST CF-E314N | shared 2.4 GHz network |
+| Host | Team laptop | SEE and DECIDE |
+| Training GPU | NVIDIA RTX A5000 | offline training |
 
-Robot hardware (chassis, motors, driver, controller) is documented in the Final.
+Vision is offloaded to the laptop. The ESP32 and the Android phone camera support 2.4 GHz only, so the robot cannot use 5 GHz. Even with the COMFAST CF-E314N access point, the 2.4 GHz link can lag or drop depending on the environment.
 
-## Software / tools
-Python 3.13.15 (Colab) and Python 3.13.7 for the demo, Ultralytics 8.4.182, PyTorch 2.11.0, OpenCV, NumPy, KaggleHub, Google Colab. See `requirements.txt`.
+## Software
+Python, Ultralytics YOLOv8, PyTorch, ONNX Runtime, OpenCV, NumPy, Pillow, Tkinter, Arduino IDE / ESP32 Core 3.x. See `requirements.txt`.
 
 ## Computer Vision methodology
-Instance segmentation was chosen over bounding boxes because lane markings are long, thin and diagonal. Details: preprocessing, model, training settings, parameters and the lane-analysis algorithm are documented in the project report. Key settings:
+Instance segmentation is used because lane marks are thin and diagonal. Lane mode centers between left and right markings, with a half-width fallback if one side is missing. Line mode tracks a painted stripe for the Figure-8 test. Details are in the Final report.
 
-| Setting | Value |
-|---|---|
-| Model | YOLOv8n-seg, COCO-pretrained, fine-tuned 80 epochs (batch 16, imgsz 640, AdamW auto lr 0.001111, seed 0) |
-| Augmentation | rotation +-10 deg, HSV-value 0.5, mosaic, scale 0.5, translate 0.1, flip 0.5, erasing 0.4 |
-| Demo confidence / label threshold | 0.35 / 0.5 |
-| Road crop | rows 15 % - 42 % of the (upright) frame |
-| Steering dead zone / curve threshold | +-0.08 / 0.03 |
-| Video smoothing | 0.7 old + 0.3 new (offset and curvature) |
+## Dataset
+1,102 training / 153 validation / 112 testing images. Sources and counts: [`dataset/README.md`](dataset/README.md). Validation and testing contain the five required classes. Training also contains `lane` and `line` labels.
 
-## Dataset overview
-Public dataset, not collected by the team: **JPJ** (bestgetsbetter, 2023, CC BY 4.0) via Kaggle "Road Lane Instance Segmentation" (sovitrath). 1,133 images, five classes used (divider-line, dotted-line, double-line, road-sign-line, solid-line), split into 868 training / 153 validation / 112 testing images. Full details and counts: [`dataset/README.md`](dataset/README.md).
+## Model
+Demo weights: [`models/best.onnx`](models/best.onnx), 5 classes, 640×640. The paired checkpoint is [`models/best.pt`](models/best.pt). Loading instructions: [`models/README.md`](models/README.md).
 
-## Model / algorithm
-YOLOv8n-seg, 3,386,095 parameters (fused), 11.9 GFLOPs, `best.pt` = 7.0 MB. Details and loading instructions: [`models/README.md`](models/README.md).
-
-## Installation and setup
+## Installation
 ```bash
-git clone [this repository URL]
+git clone https://github.com/remalanon/Jadiktus-Lane-Detection.git
 cd Jadiktus-Lane-Detection
 python -m venv .venv
-.venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
+# Windows: .venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
-The trained model is `models/best.pt` (included in the repository).
 
 ## Running the system
 ```bash
-# video file (add --rotate cw if the video is sideways)
-python src/vision/demo_yolo.py --source demo.mp4 --rotate cw --model models/best.pt
+# Final robot Control Station (loads models/best.onnx)
+python robot_host.py
 
-# one image or a folder of images, saving annotated results
-python src/vision/demo_yolo.py --source test_frames/ --model models/best.pt --out_dir results/midterm/own_test
-
-# webcam
-python src/vision/demo_yolo.py --source 0 --model models/best.pt
+# Offline CV demo on a folder of images
+python src/vision/demo_yolo.py --source lane_yolo/images/test --model models/best.onnx --out_dir results/unseen --no_display
 ```
-Keys (video): `o` overlay on/off, space pause, `s` screenshot, `q` quit. Images: any key = next, `q` = quit.
-Useful options: `--rotate none|cw|ccw|180`, `--no_crop` (for full dashcam-style frames), `--conf`, `--imgsz 480` (faster), `--save out.mp4`.
 
-**Training / evaluation:** open `src/training/Jadiktus_lane_colab_v2.ipynb` in Google Colab, choose a T4 GPU runtime and run the cells in order (downloads the dataset, trains, evaluates, exports `best.pt`).
+ESP32 setup is in [`src/robot/README.md`](src/robot/README.md). Copy `esp32_robot/wifi_secrets.h.example` to `wifi_secrets.h` before flashing.
 
 ## Sample results
-Mask metrics on the held-out **testing split (112 images)**:
+Held-out test split, 112 images, Ultralytics 8.4.252 validation of `models/best.onnx`:
 
-| Class | P | R | F1 | mAP50 | mAP50-95 |
-|---|---|---|---|---|---|
-| divider-line | 0.658 | 0.577 | 0.615 | 0.628 | 0.437 |
-| dotted-line | 0.828 | 0.658 | 0.733 | 0.778 | 0.391 |
-| double-line (only 4 test instances) | 0.374 | 0.500 | 0.428 | 0.508 | 0.304 |
-| road-sign-line | 0.714 | 0.520 | 0.602 | 0.575 | 0.322 |
-| solid-line | 0.887 | 0.771 | 0.825 | 0.870 | 0.522 |
-| **all classes** | **0.692** | **0.605** | **0.646** | **0.672** | **0.395** |
+| Class | Mask P | Mask R | Mask mAP50 | Box mAP50 |
+|---|---|---|---|---|
+| divider-line | 0.757 | 0.720 | 0.753 | 0.824 |
+| dotted-line | 0.823 | 0.647 | 0.763 | 0.901 |
+| double-line (4 test instances) | 0.348 | 0.500 | 0.367 | 0.510 |
+| road-sign-line | 0.712 | 0.625 | 0.593 | 0.606 |
+| solid-line | 0.894 | 0.729 | 0.855 | 0.849 |
+| **all classes** | **0.707** | **0.644** | **0.666** | **0.738** |
 
-Bounding-box mAP50 on the testing split: 0.755. Speed: 11.5-16.3 FPS (37-46 ms model time) on the Ryzen 5 5600G CPU; 5.1 / 9.1 / 9.1 ms preprocess / inference / postprocess per image on the T4.
+Mask mAP50-95 on the test split: 0.414. Validation mask mAP50: 0.755. Curves: [`results/final/`](results/final/).
 
-Figures (add the files to `results/midterm/`):
-![Normalized confusion matrix](results/midterm/confusion_matrix_normalized.png)
-![Training curves](results/midterm/results.png)
-![Predictions on test images](results/midterm/val_batch0_pred.jpg)
-
-**Own motorcycle footage (not used for training):** the five tested frames (2 straight, 1 left curve, 2 right curve) show road-edge lines and dividers detected with high confidence, but the **road-pattern estimate was correct on 0 of 5 frames** (2 wrong, 3 unknown) and is experimental. No labeled evaluation of the own footage was done for the Midterm.
-
-## Known limitations
-- Public car-dashcam training data vs. our motorcycle camera view (domain gap).
-- Class imbalance: dotted-line is about 70 % of instances; double-line has only 63 training images.
-- The test split probably contains near-duplicate frames of the training recordings, so test scores are likely optimistic.
-- Lane center and road pattern are rule-based and depend on both lane boundaries being detected.
-
-## Links to required project materials
+## Required materials
 | Material | Location |
 |---|---|
-| Project report (PDF) | [add link or file path] |
-| Source code | `src/` |
-| Dataset information | [`dataset/README.md`](dataset/README.md) |
-| Trained model | [`models/best.pt`](models/) |
-| Demonstration evidence | [`demonstration/README.md`](demonstration/README.md) |
+| Final report | [`report/Jadiktus_Final_Project_Report.docx`](report/Jadiktus_Final_Project_Report.docx) |
+| Source code | `src/`, `robot_host.py`, `esp32_robot/` |
+| Dataset | [`dataset/README.md`](dataset/README.md), `lane_yolo/` |
+| Trained model | [`models/`](models/) |
 | Results | [`results/`](results/) |
+| Demonstration | [`demonstration/README.md`](demonstration/README.md) |
 
 ## Repository structure
 ```
 Jadiktus-Lane-Detection/
 ├── README.md
 ├── requirements.txt
+├── robot_host.py
+├── robot_settings.json
 ├── src/
-│   ├── vision/      demo_yolo.py  (inference + lane analysis + visual output)
-│   ├── training/    Jadiktus_lane_colab_v2.ipynb  (dataset prep, training, evaluation)
-│   ├── testing/     how the own-footage test is run
-│   └── robot/       Final project
-├── dataset/         README.md (source, classes, splits)
-├── models/          best.pt, README.md
-├── results/         midterm/, test_1/, test_2/
-└── demonstration/   README.md (photos, screenshots, video links)
+│   ├── vision/demo_yolo.py
+│   ├── training/Jadiktus_lane_colab_v2.ipynb
+│   ├── testing/
+│   └── robot/
+├── dataset/README.md
+├── lane_yolo/
+├── models/
+├── results/
+├── demonstration/
+│   └── pictures/
+├── report/
+└── esp32_robot/
 ```
 
-## Acknowledgments and licenses
-- Dataset: bestgetsbetter. (2023). *JPJ* [Data set]. Roboflow Universe, CC BY 4.0, obtained via sovitrath's Kaggle dataset "Road Lane Instance Segmentation".
-- Model and framework: Ultralytics YOLOv8 (AGPL-3.0), PyTorch, OpenCV, NumPy.
-- Full references are in the project report.
-"# Jadiktus-Lane-Detection" 
+Keep these GitHub files: README, source code, firmware without `wifi_secrets.h`, `models/best.onnx`, `models/best.pt`, `dataset/README.md`, `lane_yolo/`, selected results, demonstration evidence, and the Final report. Leave out `jadiktus_lane/`, `yolov8n-seg.pt`, `__pycache__/`, draft reports, and local Wi-Fi secrets.
+
+## Acknowledgments
+- JPJ dataset, bestgetsbetter, CC BY 4.0
+- DataCluster Labs road-line dataset
+- Motorcycle night-ride semantic segmentation dataset, CC BY 4.0
+- Ultralytics YOLOv8 (AGPL-3.0), PyTorch, OpenCV, NumPy

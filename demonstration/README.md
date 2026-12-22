@@ -1,17 +1,25 @@
 # Demonstration evidence
 
-## Photographs of the system
-- [ ] Add photos of the motorcycle camera mount / setup and the demo computer here (e.g. `photo_setup.jpg`).
+## Photographs of the completed robot
+Place the pictures in [`pictures/`](pictures/):
 
-## Computer Vision output screenshots
-- [ ] `../results/midterm/` contains the evaluation figures; add demo screenshots here (press `s` in the demo window).
+- [ ] `pictures/robot_front.jpg`
+- [ ] `pictures/robot_side.jpg`
+- [ ] `pictures/camera_mount.jpg`
+- [ ] `pictures/electronics.jpg`
 
-## Videos (store externally; GitHub limits files to 100 MB)
+## Computer Vision screenshots
+- Midterm motorcycle frames: `straight_01_annotated.jpg`, `left_01_annotated.jpg`, `right_01_annotated.jpg`, `right_02_annotated.jpg`, `straight_02_annotated.jpg`
+- Final held-out predictions from `models/best.onnx`: `results/final/`
+
+## Videos
+Store large videos externally and paste the links:
+
 | Video | Link |
 |---|---|
-| Midterm live demo (lane detection on motorcycle footage) | [add link] |
-| Final Test 1: Figure-8 line detection and tracking | Final project only |
-| Final Test 2: Specialization 7 (lane following) | Final project only |
+| Test 1: Figure-8 line detection and tracking | [add link] |
+| Test 2: Specialization 7 lane and road-mark following | [add link] |
+| SEE → DECIDE → ACT screen recording | [add link] |
 
-## SEE -> DECIDE -> ACT
-Midterm covers SEE -> RECOGNIZE (+ lane-center / steering-hint estimate). Robot control (DECIDE -> ACT) is added in the Final.
+## Notes
+The live Final demo used `models/best.onnx`. The phone camera, laptop, and ESP32 shared a 2.4 GHz network from a COMFAST CF-E314N access point. Robot photographs and test videos still need to be added by the group.

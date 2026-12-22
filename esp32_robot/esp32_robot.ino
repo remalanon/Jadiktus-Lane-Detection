@@ -14,8 +14,14 @@
 #include <WiFiUdp.h>
 
 // ---------------- Wi-Fi ----------------
-const char* WIFI_SSID = "MALANON WIFI 2.4G";  // 2.4 GHz network shared with the PC and phone
-const char* WIFI_PASS = "Malanon@dmin2027";
+// Copy wifi_secrets.h.example to wifi_secrets.h and fill in the 2.4 GHz network.
+// wifi_secrets.h is gitignored so the password is not published.
+#if __has_include("wifi_secrets.h")
+#include "wifi_secrets.h"
+#else
+const char* WIFI_SSID = "YOUR_2_4GHZ_SSID";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+#endif
 
 // Optional fixed IP so the host never needs a new address after a router restart.
 // Set USE_STATIC_IP true and make sure the address is outside the router's DHCP range.
