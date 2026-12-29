@@ -54,8 +54,13 @@ Vision is offloaded to the laptop. The ESP32 and the Android phone camera suppor
 
 The actual robot uses this team diagram. The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit. ENA goes to G27, IN1/IN2 to G26/G25, IN3/IN4 to G14/G13, L298N 5V to ESP32 V5, and the 2× 18650 pack feeds L298N 12V through the power switch. Pin details: [`src/robot/README.md`](src/robot/README.md).
 
+## Demonstration video
+Autonomous lane tracking on the completed robot: [`autonomous_lane_tracking_demo.MOV`](demonstration/autonomous_lane_tracking_demo.MOV)
+
+Open that file on GitHub to play it. It is the SEE → DECIDE → ACT run. Figure-8 and extra course clips can be added later if the group sends more videos.
+
 ## Robot photographs
-Front, side, camera mount, electronics, and extra views of the completed 4WD robot. Test videos are still waiting on the group and will be added later in [`demonstration/README.md`](demonstration/README.md).
+Front, side, camera mount, electronics, and extra views of the completed 4WD robot.
 
 **Front**
 
@@ -195,6 +200,8 @@ The other annotated frames are in [`results/unseen/`](results/unseen/).
 | Results | [`results/`](results/), confusion matrix and curves above |
 | Robot photographs | [`demonstration/pictures/`](demonstration/pictures/) |
 | Wiring diagram | [`demonstration/wiring_diagram_team.png`](demonstration/wiring_diagram_team.png) |
+| Demonstration video | [`demonstration/autonomous_lane_tracking_demo.MOV`](demonstration/autonomous_lane_tracking_demo.MOV) |
+| Final report | [`report/Jadiktus_Final_Project_Report.pdf`](report/Jadiktus_Final_Project_Report.pdf) |
 
 ## Repository structure
 ```
@@ -213,12 +220,14 @@ Jadiktus-Lane-Detection/
 ├── models/
 ├── results/
 ├── demonstration/
-│   └── pictures/
+│   ├── pictures/
+│   └── autonomous_lane_tracking_demo.MOV
 ├── report/
+│   └── Jadiktus_Final_Project_Report.pdf
 └── esp32_robot/
 ```
 
-Keep these GitHub files: README, source code, firmware without `wifi_secrets.h`, `models/best.onnx`, `models/best.pt`, `dataset/README.md`, `lane_yolo/`, selected results, robot photographs, and the wiring diagram. The written report was already submitted separately. Test videos will be added when the group sends the links. Leave out `jadiktus_lane/`, `yolov8n-seg.pt`, `__pycache__/`, and local Wi-Fi secrets.
+Keep these GitHub files: README, source code, firmware without `wifi_secrets.h`, `models/best.onnx`, `models/best.pt`, `dataset/README.md`, `lane_yolo/`, selected results, robot photographs, the wiring diagram, the autonomous demo video, and `report/Jadiktus_Final_Project_Report.pdf`. Leave out `jadiktus_lane/`, `yolov8n-seg.pt`, `__pycache__/`, and local Wi-Fi secrets.
 
 ## Acknowledgments
 - JPJ dataset, bestgetsbetter, CC BY 4.0

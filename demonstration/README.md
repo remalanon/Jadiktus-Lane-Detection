@@ -32,13 +32,16 @@
 The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit.
 
 ## Videos
-Store large videos externally and paste the links:
-
 | Video | Link |
 |---|---|
-| Test 1: Figure-8 line detection and tracking | [add link] |
-| Test 2: Specialization 7 lane and road-mark following | [add link] |
-| SEE → DECIDE → ACT screen recording | [add link] |
+| Autonomous lane tracking demo | [`autonomous_lane_tracking_demo.MOV`](autonomous_lane_tracking_demo.MOV) |
+| Test 1: Figure-8 line detection and tracking | [add link if another clip is sent] |
+| Test 2: extra lane and road-mark clip | [add link if another clip is sent] |
+
+Open [`autonomous_lane_tracking_demo.MOV`](autonomous_lane_tracking_demo.MOV) on GitHub to play the autonomous run.
+
+## Final report
+The submitted report is [`../report/Jadiktus_Final_Project_Report.pdf`](../report/Jadiktus_Final_Project_Report.pdf).
 
 ## Notes
-The live Final demo used `models/best.onnx`. The phone camera, laptop, and ESP32 shared a 2.4 GHz network from a COMFAST CF-E314N access point. Robot photographs are shown above. Test videos are the remaining item and will be added when the group sends the files.
+The live Final demo used `models/best.onnx`. The phone camera, laptop, and ESP32 shared a 2.4 GHz network from a COMFAST CF-E314N access point. Robot photographs are shown above.
