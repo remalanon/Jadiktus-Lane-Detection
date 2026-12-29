@@ -34,11 +34,11 @@ The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit.
 ## Videos
 | Video | Link |
 |---|---|
-| Autonomous lane tracking demo | [`autonomous_lane_tracking_demo.MOV`](autonomous_lane_tracking_demo.MOV) |
+| Autonomous lane tracking demo | [`autonomous_lane_tracking_demo.mp4`](autonomous_lane_tracking_demo.mp4) |
 | Test 1: Figure-8 line detection and tracking | [add link if another clip is sent] |
 | Test 2: extra lane and road-mark clip | [add link if another clip is sent] |
 
-Open [`autonomous_lane_tracking_demo.MOV`](autonomous_lane_tracking_demo.MOV) on GitHub to play the autonomous run.
+Open [`autonomous_lane_tracking_demo.mp4`](autonomous_lane_tracking_demo.mp4) on GitHub to play the shortened autonomous run.
 
 ## Final report
 The submitted report is [`../report/Jadiktus_Final_Project_Report.pdf`](../report/Jadiktus_Final_Project_Report.pdf).

@@ -55,7 +55,7 @@ Vision is offloaded to the laptop. The ESP32 and the Android phone camera suppor
 The actual robot uses this team diagram. The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit. ENA goes to G27, IN1/IN2 to G26/G25, IN3/IN4 to G14/G13, L298N 5V to ESP32 V5, and the 2× 18650 pack feeds L298N 12V through the power switch. Pin details: [`src/robot/README.md`](src/robot/README.md).
 
 ## Demonstration video
-Autonomous lane tracking on the completed robot: [`autonomous_lane_tracking_demo.MOV`](demonstration/autonomous_lane_tracking_demo.MOV)
+Autonomous lane tracking on the completed robot: [`autonomous_lane_tracking_demo.mp4`](demonstration/autonomous_lane_tracking_demo.mp4)
 
 Open that file on GitHub to play it. It is the SEE → DECIDE → ACT run. Figure-8 and extra course clips can be added later if the group sends more videos.
 
@@ -200,7 +200,7 @@ The other annotated frames are in [`results/unseen/`](results/unseen/).
 | Results | [`results/`](results/), confusion matrix and curves above |
 | Robot photographs | [`demonstration/pictures/`](demonstration/pictures/) |
 | Wiring diagram | [`demonstration/wiring_diagram_team.png`](demonstration/wiring_diagram_team.png) |
-| Demonstration video | [`demonstration/autonomous_lane_tracking_demo.MOV`](demonstration/autonomous_lane_tracking_demo.MOV) |
+| Demonstration video | [`demonstration/autonomous_lane_tracking_demo.mp4`](demonstration/autonomous_lane_tracking_demo.mp4) |
 | Final report | [`report/Jadiktus_Final_Project_Report.pdf`](report/Jadiktus_Final_Project_Report.pdf) |
 
 ## Repository structure
@@ -221,7 +221,7 @@ Jadiktus-Lane-Detection/
 ├── results/
 ├── demonstration/
 │   ├── pictures/
-│   └── autonomous_lane_tracking_demo.MOV
+│   └── autonomous_lane_tracking_demo.mp4
 ├── report/
 │   └── Jadiktus_Final_Project_Report.pdf
 └── esp32_robot/
