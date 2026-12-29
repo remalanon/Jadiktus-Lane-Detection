@@ -55,9 +55,11 @@ Vision is offloaded to the laptop. The ESP32 and the Android phone camera suppor
 The actual robot uses this team diagram. The blue ENB wire from the L298N goes to G23 of the ESP32 DevKit. ENA goes to G27, IN1/IN2 to G26/G25, IN3/IN4 to G14/G13, L298N 5V to ESP32 V5, and the 2× 18650 pack feeds L298N 12V through the power switch. Pin details: [`src/robot/README.md`](src/robot/README.md).
 
 ## Demonstration video
-Autonomous lane tracking on the completed robot: [`autonomous_lane_tracking_demo.mp4`](demonstration/autonomous_lane_tracking_demo.mp4)
+Press play on the autonomous lane-tracking run. This is the SEE → DECIDE → ACT demo. Figure-8 and extra course clips can be added later if the group sends more videos.
 
-Open that file on GitHub to play it. It is the SEE → DECIDE → ACT run. Figure-8 and extra course clips can be added later if the group sends more videos.
+<video src="https://raw.githubusercontent.com/remalanon/Jadiktus-Lane-Detection/main/demonstration/autonomous_lane_tracking_demo.mp4" controls playsinline width="100%">
+  <a href="demonstration/autonomous_lane_tracking_demo.mp4">Play the autonomous lane tracking demo</a>
+</video>
 
 ## Robot photographs
 Front, side, camera mount, electronics, and extra views of the completed 4WD robot.
